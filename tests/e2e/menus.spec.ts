@@ -12,7 +12,7 @@ test.describe("Menus by touch or mouse", () => {
   });
 
   for (const subject of [
-    { name: "עברית", games: ["ארנב קופץ", "האות הראשונה"], available: ["ארנב קופץ", "האות הראשונה"] },
+    { name: "עברית", games: ["ארנב קופץ", "האות הראשונה", "עורב קורא"], available: ["ארנב קופץ", "האות הראשונה", "עורב קורא"] },
     { name: "חשבון", games: ["ספירה", "חיבור"], available: ["ספירה"] },
   ]) {
     test(`${subject.name} opens its Subject Menu, and back returns Home`, async ({ page }) => {
