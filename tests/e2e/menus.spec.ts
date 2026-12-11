@@ -13,7 +13,7 @@ test.describe("Menus by touch or mouse", () => {
 
   for (const subject of [
     { name: "עברית", games: ["ארנב קופץ", "האות הראשונה"], available: ["ארנב קופץ", "האות הראשונה"] },
-    { name: "חשבון", games: ["ספירה", "חיבור"], available: ["ספירה"] },
+    { name: "חשבון", games: ["ספירה", "חיבור"], available: ["ספירה", "חיבור"] },
   ]) {
     test(`${subject.name} opens its Subject Menu, and back returns Home`, async ({ page }) => {
       await page.goto("/home");
@@ -34,18 +34,6 @@ test.describe("Menus by touch or mouse", () => {
       await expect(entry(page, "חשבון")).toBeVisible();
     });
   }
-
-  test("an unavailable Game does nothing when chosen", async ({ page }) => {
-    await page.goto("/home");
-    await press(entry(page, "חשבון"));
-    await expect(page.getByRole("heading", { name: "חשבון" })).toBeVisible();
-    const menuUrl = page.url();
-
-    await press(entry(page, "חיבור"), { force: true });
-    await page.waitForTimeout(500);
-    expect(page.url()).toBe(menuUrl);
-    await expect(page.getByRole("heading", { name: "חשבון" })).toBeVisible();
-  });
 
   for (const path of ["/home", "/subjects/hebrew"]) {
     test(`every control on ${path} is big enough for a small finger`, async ({ page }) => {
@@ -73,13 +61,10 @@ test.describe("Menus by keyboard", () => {
     await page.keyboard.press("Enter");
     await expect(page.getByRole("heading", { name: "חשבון" })).toBeVisible();
 
-    // The first Game has focus; an unavailable Game does nothing.
+    // The first Game has focus; ArrowLeft moves to the next.
     await expect(entry(page, "ספירה")).toBeFocused();
     await page.keyboard.press("ArrowLeft");
     await expect(entry(page, "חיבור")).toBeFocused();
-    await page.keyboard.press("Enter");
-    await page.waitForTimeout(300);
-    await expect(page.getByRole("heading", { name: "חשבון" })).toBeVisible();
 
     // ArrowUp reaches the back control, Enter returns Home.
     await page.keyboard.press("ArrowUp");

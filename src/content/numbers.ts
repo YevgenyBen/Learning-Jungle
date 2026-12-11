@@ -6,7 +6,7 @@ import {
   TEN_TO_NINETEEN,
   UNITS,
 } from "./data/numbers";
-import type { HebrewNumber } from "./types";
+import type { HebrewNumber, SpokenItem } from "./types";
 
 /** The Content Bank's number queries (part of `ContentBank`). */
 export interface NumberQueries {
@@ -14,7 +14,11 @@ export interface NumberQueries {
   numbers(): readonly HebrewNumber[];
   /** A number from 0 to 100 by its value. */
   number(value: number): HebrewNumber | undefined;
+  /** The word said between two numbers added together: "וְעוֹד" (3 + 2 is "שָׁלוֹשׁ וְעוֹד שְׁתַּיִם"). */
+  plus(): SpokenItem;
 }
+
+const PLUS: SpokenItem = { id: "math-plus", voweledText: "וְעוֹד".normalize("NFC") };
 
 function feminine(value: number): string {
   if (value < 10) return UNITS[value];
@@ -40,5 +44,6 @@ export function createNumberQueries(): NumberQueries {
   return {
     numbers: () => numbers,
     number: (value) => numbers[value],
+    plus: () => PLUS,
   };
 }

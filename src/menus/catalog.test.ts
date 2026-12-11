@@ -23,9 +23,9 @@ describe("the Menu catalog", () => {
     }
   });
 
-  it("can be played only where a Game is registered; planned Games show as unavailable", () => {
+  it("can be played only where a Game is registered; every planned Game is built", () => {
     expect(availableGames().map(({ game }) => game.id)).toEqual(registeredGames().map((game) => game.id));
     const planned = SUBJECTS.flatMap((subject) => subject.games).filter((entry) => !entry.available);
-    expect(planned.map((entry) => entry.id)).toEqual(["addition"]);
+    expect(planned.map((entry) => entry.id)).toEqual([]);
   });
 });

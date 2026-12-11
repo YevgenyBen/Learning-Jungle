@@ -43,9 +43,7 @@ const SUBJECT_PLANS: readonly (Omit<Subject, "games"> & { readonly planned: read
     id: "math",
     name: "חשבון",
     glyph: "1+2",
-    planned: [
-      { id: "addition", name: "חיבור", icon: "➕" },
-    ],
+    planned: [],
   },
 ];
 
