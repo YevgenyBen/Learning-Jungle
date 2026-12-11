@@ -1,0 +1,316 @@
+.view {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--space-2);
+}
+
+/* The Picture in the middle, Round progress at the end of the row. */
+.top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.top > .pictureCard {
+  grid-column: 2;
+}
+
+.progress {
+  grid-column: 3;
+  justify-self: end;
+}
+
+/* The Word's Picture: what the Player looks for among the signs. */
+.pictureCard {
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  padding: var(--space-1) var(--space-5);
+  border: var(--border-width) solid var(--color-line);
+  border-radius: var(--radius-m);
+  background: var(--color-panel);
+}
+
+.picture {
+  display: block;
+  width: clamp(48px, 15vmin, 100px);
+  height: clamp(48px, 15vmin, 100px);
+  animation: arrive 350ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.scene {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The sky. Everything on it is placed in scene pixels (--px). */
+.stage {
+  --px: calc(var(--scene-scale, 1) * 1px);
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  background: linear-gradient(to bottom, var(--color-sky), #e6f6ff);
+  touch-action: none;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.branches {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--shown, 1);
+}
+
+.branches[data-leaving="true"] {
+  opacity: var(--leaving-shown, 0);
+}
+
+/* One Choice: a tree whose branch is at (--x, --y), where the crow lands, with its sign hanging below. */
+.branch {
+  position: absolute;
+  left: calc(var(--x) * var(--px));
+  top: calc(var(--y) * var(--px));
+}
+
+.tree {
+  position: absolute;
+  left: calc(-80 * var(--px));
+  top: calc(-4 * var(--px));
+  width: calc(160 * var(--px));
+  height: calc(260 * var(--px));
+}
+
+/* The word sign: never smaller than a small finger needs. */
+.sign {
+  position: absolute;
+  top: calc(34 * var(--px));
+  left: 0;
+  display: grid;
+  place-items: center;
+  min-width: max(calc(120 * var(--px)), var(--touch-min));
+  min-height: max(calc(70 * var(--px)), var(--touch-min));
+  padding: calc(6 * var(--px)) calc(14 * var(--px));
+  border: var(--border-width) solid var(--color-line);
+  border-radius: var(--radius-s);
+  background: var(--color-panel);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: calc(var(--font, 40) * var(--px));
+  line-height: 1.25;
+  white-space: nowrap;
+  translate: -50% 0;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: none;
+  box-shadow: 0 calc(4 * var(--px)) 0 rgba(34, 48, 42, 0.25);
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+
+/* The rope the sign hangs from. */
+.sign::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: calc(3 * var(--px));
+  height: calc(28 * var(--px));
+  background: #7a5233;
+  translate: -50% 0;
+}
+
+span.sign,
+.sign[aria-disabled="true"] {
+  cursor: default;
+}
+
+span.sign {
+  pointer-events: none;
+}
+
+.sign[data-focused="true"] {
+  outline: var(--focus-ring) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* A wrong Choice: a gentle shake, then it stays greyed. Nothing is lost. */
+.sign[data-look="rejected"] {
+  background: var(--color-unavailable);
+  color: var(--color-unavailable-ink);
+  box-shadow: none;
+  animation: shake 400ms ease-in-out;
+}
+
+/* The Hint: the right Choice glows. */
+.sign[data-look="hinted"] {
+  background: var(--color-sun);
+  animation: glow 900ms ease-in-out infinite alternate;
+}
+
+/* The right Choice, once picked. */
+.sign[data-look="right"] {
+  border-color: var(--color-carrot);
+  background: var(--color-carrot);
+  color: var(--color-panel);
+  animation: pop 300ms ease-out;
+}
+
+/* The crow, its feet at (--crow-x, --crow-y). */
+.crow {
+  position: absolute;
+  left: calc(var(--crow-x, 800) * var(--px));
+  top: calc(var(--crow-y, 150) * var(--px));
+  width: calc(120 * var(--px));
+  height: calc(95 * var(--px));
+  translate: -50% calc(-90 / 95 * 100%);
+  pointer-events: none;
+}
+
+/* Flying home, it faces the way it goes. */
+.crow[data-phase="returning"] {
+  scale: -1 1;
+}
+
+.crowBody {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.wing {
+  transform-box: fill-box;
+  transform-origin: 10% 60%;
+}
+
+.crow[data-phase="flying"] .wing,
+.crow[data-phase="returning"] .wing {
+  animation: flap 220ms ease-in-out infinite alternate;
+}
+
+.head {
+  transform-box: fill-box;
+  transform-origin: 80% 80%;
+}
+
+.crow[data-doubting="true"] .head {
+  animation: shake-head 600ms ease-in-out;
+}
+
+.crow[data-phase="celebrating"] .crowBody {
+  animation: hop 500ms ease-in-out 3;
+}
+
+/* The Challenge Celebration: the Picture and the Word. */
+.celebration {
+  position: absolute;
+  top: calc(16 * var(--px));
+  left: calc(var(--x) * var(--px));
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--px));
+  padding: calc(8 * var(--px)) calc(24 * var(--px));
+  border: calc(3 * var(--px)) solid var(--color-line);
+  border-radius: calc(16 * var(--px));
+  background: var(--color-panel);
+  translate: -50% 0;
+  pointer-events: none;
+  animation: pop 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.celebrationPicture {
+  display: block;
+  width: calc(60 * var(--px));
+  height: calc(60 * var(--px));
+}
+
+.celebrationWord {
+  font-family: var(--font-display);
+  font-size: calc(48 * var(--px));
+  line-height: 1.2;
+  color: var(--color-carrot);
+}
+
+@keyframes arrive {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    scale: 0.4;
+  }
+}
+
+@keyframes glow {
+  to {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes flap {
+  from {
+    transform: rotate(-25deg);
+  }
+  to {
+    transform: rotate(30deg);
+  }
+}
+
+@keyframes hop {
+  50% {
+    transform: translateY(-12%);
+  }
+}
+
+@keyframes shake-head {
+  25% {
+    transform: rotate(-10deg);
+  }
+  75% {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes shake {
+  20% {
+    transform: translateX(-6px) rotate(-4deg);
+  }
+  40% {
+    transform: translateX(6px) rotate(4deg);
+  }
+  60% {
+    transform: translateX(-4px) rotate(-2deg);
+  }
+  80% {
+    transform: translateX(4px) rotate(2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picture,
+  .sign[data-look="rejected"],
+  .sign[data-look="hinted"],
+  .sign[data-look="right"],
+  .crow .wing,
+  .crow .head,
+  .crow .crowBody,
+  .celebration {
+    animation: none !important;
+  }
+}

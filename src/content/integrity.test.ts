@@ -11,6 +11,7 @@ const spokenItems: readonly SpokenItem[] = [
   ...contentBank.letters(),
   ...spokenSounds,
   ...contentBank.numbers(),
+  contentBank.plus(),
 ];
 
 describe("integrity of letters, Letter Sounds and numbers", () => {
@@ -21,6 +22,7 @@ describe("integrity of letters, Letter Sounds and numbers", () => {
       ...letterSounds,
       ...spokenSounds,
       ...contentBank.numbers(),
+      contentBank.plus(),
     ].map((item) => item.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
@@ -64,8 +66,8 @@ describe("spoken items (everything with a Voice Clip)", () => {
   const all = contentBank.spokenItems();
   const ids = all.map((item) => item.id);
 
-  it("are every Word, letter, shared spoken sound and number, each once", () => {
-    expect(all.length).toBe(contentBank.words().length + 27 + 118 + 101);
+  it("are every Word, letter, shared spoken sound and number, and \"plus\", each once", () => {
+    expect(all.length).toBe(contentBank.words().length + 27 + 118 + 101 + 1);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toContain(contentBank.words()[0].id);
     expect(ids).toContain("letter-alef");
