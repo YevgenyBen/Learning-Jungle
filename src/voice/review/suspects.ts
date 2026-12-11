@@ -103,6 +103,7 @@ function expectations(bank: ContentBank): ReadonlyMap<ItemId, Expectation> {
   // Numbers mostly come back in digits; in words, spelled any way (שתיים for שְׁתַּיִם).
   for (const number of bank.numbers()) text("sounds-like", number.id, [number.feminine, String(number.value)]);
   text("sounds-like", bank.plus().id, [bank.plus().voweledText, "+"]);
+  text("sounds-like", bank.minus().id, [bank.minus().voweledText, "-"]);
   for (const { sound, letter } of bank.letterSounds()) {
     const before = expected.get(sound.id);
     const letters = new Set(before?.kind === "opening" ? before.letters : []);

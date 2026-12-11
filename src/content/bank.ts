@@ -30,7 +30,7 @@ export interface ContentBank extends LetterSoundQueries, NumberQueries {
   /**
    * Everything that is said aloud, each once: Words, letters, the spoken
    * sounds Letter Sounds share (one per sound, not one per Letter Sound),
-   * numbers 0-100 and the word "plus". These are the items with a Voice Clip.
+   * numbers 0-100 and the words "plus" and "minus". These are the items with a Voice Clip.
    */
   spokenItems(): readonly SpokenItem[];
 }
@@ -80,6 +80,7 @@ function createContentBank(): ContentBank {
     ...new Set(letterSoundQueries.letterSounds().map((s) => s.sound)),
     ...numberQueries.numbers(),
     numberQueries.plus(),
+    numberQueries.minus(),
   ];
 
   return {

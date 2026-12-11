@@ -16,9 +16,12 @@ export interface NumberQueries {
   number(value: number): HebrewNumber | undefined;
   /** The word said between two numbers added together: "וְעוֹד" (3 + 2 is "שָׁלוֹשׁ וְעוֹד שְׁתַּיִם"). */
   plus(): SpokenItem;
+  /** The word said between two numbers taken away: "פָּחוֹת" (5 - 2 is "חָמֵשׁ פָּחוֹת שְׁתַּיִם"). */
+  minus(): SpokenItem;
 }
 
 const PLUS: SpokenItem = { id: "math-plus", voweledText: "וְעוֹד".normalize("NFC") };
+const MINUS: SpokenItem = { id: "math-minus", voweledText: "פָּחוֹת".normalize("NFC") };
 
 function feminine(value: number): string {
   if (value < 10) return UNITS[value];
@@ -45,5 +48,6 @@ export function createNumberQueries(): NumberQueries {
     numbers: () => numbers,
     number: (value) => numbers[value],
     plus: () => PLUS,
+    minus: () => MINUS,
   };
 }
